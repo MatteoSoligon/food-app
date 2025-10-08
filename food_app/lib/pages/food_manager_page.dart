@@ -21,26 +21,8 @@ class _FoodManagerPageState extends State<FoodManagerPage> {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Foods')),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Row(children: [
-              Expanded(child: TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name'))),
-              const SizedBox(width: 8),
-              SizedBox(width: 100, child: TextField(controller: _weight, decoration: const InputDecoration(labelText: 'g'))),
-              const SizedBox(width: 8),
-              // Dropdown shows only the macro name to save horizontal space
-              DropdownButton<Macronutrient>(
-                value: _macro,
-                items: Macronutrient.values
-                    .map((m) => DropdownMenuItem(value: m, child: Text(m.name)))
-                    .toList(),
-                onChanged: (v) => setState(() => _macro = v ?? Macronutrient.carbs),
-              ),
-            ]),
-          ),
           Expanded(
             child: ListView(
               children: state.foods.map((f) {
@@ -78,23 +60,55 @@ class _FoodManagerPageState extends State<FoodManagerPage> {
           )
         ],
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
-        child: SizedBox(
-          height: 48,
-          child: ElevatedButton(
-            onPressed: () {
-              final name = _name.text.trim();
-              final w = double.tryParse(_weight.text) ?? 0;
-              if (name.isEmpty || w <= 0) return;
-              final f = FoodItem(id: const Uuid().v4(), name: name, macro: _macro, weightGrams: w);
-              state.addFood(f);
-              _name.clear();
-              _weight.clear();
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          // show a dialog with the add-food form
+          await showDialog<void>(
+            context: context,
+            builder: (ctx) {
+              Macronutrient macroVar = _macro;
+              return StatefulBuilder(builder: (ctx2, setState2) {
+                return AlertDialog(
+                  title: const Text('Add food'),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name')),
+                      const SizedBox(height: 8),
+                      TextField(controller: _weight, decoration: const InputDecoration(labelText: 'g'), keyboardType: TextInputType.number),
+                      const SizedBox(height: 8),
+                      DropdownButton<Macronutrient>(
+                        value: macroVar,
+                        items: Macronutrient.values
+                            .map((m) => DropdownMenuItem(value: m, child: Row(children: [Icon(iconForMacro(m), size: 16), const SizedBox(width: 8), Text(m.name)])))
+                            .toList(),
+                        onChanged: (v) => setState2(() => macroVar = v ?? Macronutrient.carbs),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.of(ctx2).pop(), child: const Text('Cancel')),
+                    ElevatedButton(
+                      onPressed: () {
+                        final name = _name.text.trim();
+                        final w = double.tryParse(_weight.text) ?? 0;
+                        if (name.isEmpty || w <= 0) return;
+                        final f = FoodItem(id: const Uuid().v4(), name: name, macro: macroVar, weightGrams: w);
+                        state.addFood(f);
+                        _name.clear();
+                        _weight.clear();
+                        setState(() => _macro = macroVar);
+                        Navigator.of(ctx2).pop();
+                      },
+                      child: const Text('Add'),
+                    ),
+                  ],
+                );
+              });
             },
-            child: const Text('Add'),
-          ),
-        ),
+          );
+        },
+        child: const Icon(Icons.add),
       ),
     );
   }

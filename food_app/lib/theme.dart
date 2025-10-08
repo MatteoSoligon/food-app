@@ -24,7 +24,8 @@ final ColorScheme appColorScheme = ColorScheme(
 );
 
 ThemeData getAppTheme() {
-  return ThemeData(
+  final base = ThemeData.light();
+  return base.copyWith(
     colorScheme: appColorScheme,
     appBarTheme: AppBarTheme(backgroundColor: appColorScheme.primary, foregroundColor: appColorScheme.onPrimary),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
@@ -35,8 +36,11 @@ ThemeData getAppTheme() {
     ),
     cardTheme: CardThemeData(color: appColorScheme.surface, elevation: 2, margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 8)),
     elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(backgroundColor: appColorScheme.primary, foregroundColor: appColorScheme.onPrimary)),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: appColorScheme.tertiary, foregroundColor: appColorScheme.onTertiary),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: appColorScheme.primary, foregroundColor: appColorScheme.onPrimary),
     scaffoldBackgroundColor: AppPalette.lightBg,
+    textTheme: base.textTheme.copyWith(
+      labelSmall: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+    ),
   );
 }
 

@@ -82,13 +82,13 @@ class _StatsPageState extends State<StatsPage> {
     final foods = state.foods.where((f) => counts.containsKey(f.id)).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Stats')),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              
               children: [
                 TextButton.icon(
                   onPressed: () => _pickStart(context),

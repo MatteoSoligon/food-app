@@ -8,7 +8,9 @@ Future<void> initHive() async {
   await Hive.initFlutter();
   await Hive.openBox('foods');
   await Hive.openBox('week');
+  await Hive.openBox('shopping_checked');
 }
 
 Box<dynamic> foodsBox() => Hive.box('foods');
 Box<dynamic> weekBox() => Hive.box('week');
+Box<dynamic> shoppingBox() => Hive.box('shopping_checked');
