@@ -82,6 +82,27 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  // Saved week plans
+  List<String> savedWeekNames() {
+    final box = savedWeeksBox();
+    return box.keys.cast<String>().toList();
+  }
+
+  Future<void> saveCurrentWeekAs(String name) async {
+    final box = savedWeeksBox();
+    await box.put(name, week.map((d) => d.toJson()).toList());
+  }
+
+  Future<void> loadSavedWeek(String name) async {
+    final box = savedWeeksBox();
+    final data = box.get(name);
+    if (data is List) {
+      week = data.map((e) => DaySchedule.fromJson(Map<String, dynamic>.from(e))).toList();
+      _save();
+      notifyListeners();
+    }
+  }
+
   // Food management
   void addFood(FoodItem f) {
     foods.add(f);

@@ -11,10 +11,34 @@ class WeekPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    return ListView.builder(
-      padding: const EdgeInsets.all(8),
-      itemCount: state.week.length,
-      itemBuilder: (context, i) {
+    final saved = state.savedWeekNames();
+    String? _selectedSaved;
+    return Scaffold(
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(children: [
+              Expanded(
+                child: saved.isEmpty
+                    ? const Text('No saved plans')
+                    : DropdownButton<String>(
+                        isExpanded: true,
+                        value: _selectedSaved,
+                        hint: const Text('Load saved plan...'),
+                        items: saved.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                        onChanged: (v) {
+                          if (v != null) state.loadSavedWeek(v);
+                        },
+                      ),
+              ),
+            ]),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(8),
+              itemCount: state.week.length,
+              itemBuilder: (context, i) {
         final day = state.week[i];
         // Determine if any meal is empty and gather macros used
         final emptyMeals = day.meals.where((m) => m.foodIds.isEmpty).length;
@@ -58,7 +82,34 @@ class WeekPage extends StatelessWidget {
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DayPage(dayId: day.id))),
           ),
         );
-      },
+              },
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        child: const Icon(Icons.save),
+        onPressed: () async {
+          final name = await showDialog<String?>(
+            context: context,
+            builder: (ctx) {
+              final tc = TextEditingController();
+              return AlertDialog(
+                title: const Text('Save current week plan'),
+                content: TextField(controller: tc, decoration: const InputDecoration(labelText: 'Plan name')),
+                actions: [
+                  TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+                  ElevatedButton(onPressed: () => Navigator.of(ctx).pop(tc.text.trim()), child: const Text('Save')),
+                ],
+              );
+            },
+          );
+          if (name != null && name.isNotEmpty) {
+            await state.saveCurrentWeekAs(name);
+          }
+        },
+      ),
     );
   }
 }
