@@ -1,0 +1,14 @@
+import 'package:hive_flutter/hive_flutter.dart';
+
+/// Initializes Hive and opens the required boxes for this app.
+///
+/// This intentionally does not attempt to migrate any existing
+/// SharedPreferences data; it only prepares Hive storage for use.
+Future<void> initHive() async {
+  await Hive.initFlutter();
+  await Hive.openBox('foods');
+  await Hive.openBox('week');
+}
+
+Box<dynamic> foodsBox() => Hive.box('foods');
+Box<dynamic> weekBox() => Hive.box('week');
