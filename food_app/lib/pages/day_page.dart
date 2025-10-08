@@ -42,25 +42,67 @@ class DayPage extends StatelessWidget {
                   title: const Text('Add food'),
                   leading: const Icon(Icons.add),
                   onTap: () async {
-                    final selected = await showDialog<String?>(
-                        context: context,
-                        builder: (ctx) {
-                          return SimpleDialog(
-                            title: const Text('Select food to add'),
-                            children: state.foods
-                                .map((f) => SimpleDialogOption(
-                                      child: Row(
-                                        children: [
-                                          Chip(label: Icon(iconForMacro(f.macro), size: 16, color: Colors.white), backgroundColor: macroColor(f.macro).withAlpha(200)),
-                                          const SizedBox(width: 8),
-                                          Text('${f.name} • ${f.weightGrams}g'),
-                                        ],
-                                      ),
-                                      onPressed: () => Navigator.of(ctx).pop(f.id),
-                                    ))
-                                .toList(),
+                    final selected = await showModalBottomSheet<String?>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (ctx) {
+                        String query = '';
+                        return StatefulBuilder(builder: (ctx, setState) {
+                          final all = state.foods;
+                          final filtered = query.isEmpty
+                              ? all
+                              : all.where((f) => f.name.toLowerCase().contains(query.toLowerCase())).toList();
+                          final height = MediaQuery.of(ctx).size.height * 0.75;
+                          return Padding(
+                            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+                            child: SizedBox(
+                              height: height,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        const Text('Select food to add', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                                        IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.of(ctx).pop()),
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                    child: TextField(
+                                      autofocus: true,
+                                      decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search foods'),
+                                      onChanged: (v) => setState(() => query = v),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Expanded(
+                                    child: filtered.isEmpty
+                                        ? const Center(child: Text('No foods match'))
+                                        : ListView.separated(
+                                            itemCount: filtered.length,
+                                            separatorBuilder: (_, __) => const Divider(height: 1),
+                                            itemBuilder: (context, i) {
+                                              final f = filtered[i];
+                                              return ListTile(
+                                                leading: Chip(label: Icon(iconForMacro(f.macro), size: 16, color: Colors.white), backgroundColor: macroColor(f.macro).withAlpha(200)),
+                                                title: Text(f.name),
+                                                subtitle: Text('${f.weightGrams} g'),
+                                                onTap: () => Navigator.of(ctx).pop(f.id),
+                                              );
+                                            },
+                                          ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           );
                         });
+                      },
+                    );
                     if (selected != null) {
                       state.addFoodToMeal(dayId, meal.id, selected);
                     }
