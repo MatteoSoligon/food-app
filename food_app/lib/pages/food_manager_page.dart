@@ -45,7 +45,11 @@ class _FoodManagerPageState extends State<FoodManagerPage> {
             child: ListView(
               children: state.foods.map((f) {
                 return ListTile(
-                  leading: Chip(label: Text(f.macro.name), backgroundColor: macroColor(f.macro).withAlpha(200)),
+                  leading: Chip(
+                    label: 
+                    Icon(iconForMacro(f.macro), size:  14, color: Colors.white),
+                    backgroundColor: macroColor(f.macro).withAlpha(200),
+                  ),
                   title: Text(f.name),
                   subtitle: Text('${f.weightGrams} g'),
                   trailing: IconButton(

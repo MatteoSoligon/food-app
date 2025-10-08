@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../models/food.dart';
 
 class DayPage extends StatelessWidget {
   final String dayId;
@@ -32,7 +33,7 @@ class DayPage extends StatelessWidget {
                     title: Text(f.name),
                     subtitle: Text('${f.weightGrams} g'),
                     trailing: Wrap(spacing: 8, children: [
-                      Chip(label: Text(f.macro.name), backgroundColor: macroColor(f.macro).withAlpha(200)),
+                      Chip(label: Icon(iconForMacro(f.macro), size: 16, color: Colors.white), backgroundColor: macroColor(f.macro).withAlpha(200)),
                       IconButton(icon: const Icon(Icons.delete), onPressed: () => state.removeFoodFromMeal(dayId, meal.id, fid))
                     ]),
                   );
@@ -50,7 +51,7 @@ class DayPage extends StatelessWidget {
                                 .map((f) => SimpleDialogOption(
                                       child: Row(
                                         children: [
-                                          Chip(label: Text(f.macro.name), backgroundColor: macroColor(f.macro).withAlpha(200)),
+                                          Chip(label: Icon(iconForMacro(f.macro), size: 16, color: Colors.white), backgroundColor: macroColor(f.macro).withAlpha(200)),
                                           const SizedBox(width: 8),
                                           Text('${f.name} • ${f.weightGrams}g'),
                                         ],

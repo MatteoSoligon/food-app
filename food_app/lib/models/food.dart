@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 enum Macronutrient { carbs, protein, vegetable }
 
 class FoodItem {
@@ -30,4 +32,14 @@ class FoodItem {
         weightGrams: (m['weightGrams'] as num).toDouble(),
         archived: m['archived'] as bool,
       );
+}
+IconData iconForMacro(Macronutrient m) {
+  switch (m) {
+    case Macronutrient.carbs:
+      return Icons.fastfood;
+    case Macronutrient.protein:
+      return Icons.fitness_center;
+    case Macronutrient.vegetable:
+      return Icons.eco;
+  }
 }

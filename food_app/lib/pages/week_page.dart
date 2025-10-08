@@ -37,9 +37,19 @@ class WeekPage extends StatelessWidget {
                 Wrap(
                   spacing: 6,
                   children: macroCounts.entries.map((e) {
-                    return Chip(
-                      label: Text('${e.key.name} (${e.value})'),
-                      backgroundColor: macroColor(e.key).withAlpha(220),
+                    return Tooltip(
+                      message: e.key.name,
+                      child: Chip(
+                        label: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(iconForMacro(e.key), size: 14, color: Colors.white),
+                            const SizedBox(width: 6),
+                            Text('${e.value}', style: const TextStyle(color: Colors.white)),
+                          ],
+                        ),
+                        backgroundColor: macroColor(e.key).withAlpha(220),
+                      ),
                     );
                   }).toList(),
                 )
