@@ -17,7 +17,6 @@ class ShoppingPage extends StatelessWidget {
         .map((f) => {'food': f, 'count': counts[f.id] ?? 0})
         .toList();
     return Scaffold(
-      appBar: AppBar(),
       body: ValueListenableBuilder<Box<dynamic>>(
         valueListenable: shoppingBox().listenable(),
         builder: (context, box, _) {

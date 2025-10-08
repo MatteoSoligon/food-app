@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../state/app_state.dart';
 import '../models/food.dart';
-import '../models/day.dart';
 import '../theme.dart';
 
 class StatsPage extends StatefulWidget {
@@ -13,46 +12,17 @@ class StatsPage extends StatefulWidget {
 }
 
 class _StatsPageState extends State<StatsPage> {
-  DateTime _start = DateTime.now().subtract(const Duration(days: 6));
-  DateTime _end = DateTime.now();
-
-  Future<void> _pickStart(BuildContext context) async {
-    final chosen = await showDatePicker(
-      context: context,
-      initialDate: _start,
-      firstDate: DateTime(2000),
-      lastDate: _end,
-    );
-    if (chosen != null) setState(() => _start = chosen);
-  }
-
-  Future<void> _pickEnd(BuildContext context) async {
-    final chosen = await showDatePicker(
-      context: context,
-      initialDate: _end,
-      firstDate: _start,
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-    );
-    if (chosen != null) setState(() => _end = chosen);
-  }
+  // No date filters: statistics are computed from the current weekly template
 
   Map<String, int> _computeCounts(AppState state) {
-    // Map dates in [_start,_end] to weekdays and count food occurrences using weekly template
+    // Count each occurrence in the weekly template once (no date tracking available)
     final Map<String, int> counts = {};
-    DateTime cur = DateTime(_start.year, _start.month, _start.day);
-    final endDate = DateTime(_end.year, _end.month, _end.day);
-    final weekdayNames = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-
-    while (!cur.isAfter(endDate)) {
-      final wdIndex = cur.weekday - 1; // DateTime.weekday: 1=Mon
-      final dayId = weekdayNames[wdIndex];
-      final day = state.week.firstWhere((d) => d.id == dayId, orElse: () => DaySchedule(id: dayId, name: dayId, meals: []));
+    for (final day in state.week) {
       for (final meal in day.meals) {
         for (final fid in meal.foodIds) {
           counts[fid] = (counts[fid] ?? 0) + 1;
         }
       }
-      cur = cur.add(const Duration(days: 1));
     }
     return counts;
   }
@@ -62,7 +32,7 @@ class _StatsPageState extends State<StatsPage> {
     final state = context.watch<AppState>();
     final counts = _computeCounts(state);
 
-    // Compute macronutrient aggregates (by weight * occurrences)
+  // Compute macronutrient aggregates (by weight * occurrences)
     double totalWeight = 0;
     final Map<Macronutrient, double> macroWeights = {
       Macronutrient.carbs: 0,
@@ -87,27 +57,8 @@ class _StatsPageState extends State<StatsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              
-              children: [
-                TextButton.icon(
-                  onPressed: () => _pickStart(context),
-                  icon: const Icon(Icons.calendar_today),
-                  label: Text('Start: ${_start.toLocal().toString().split(' ')[0]}'),
-                ),
-                const SizedBox(width: 12),
-                TextButton.icon(
-                  onPressed: () => _pickEnd(context),
-                  icon: const Icon(Icons.calendar_today),
-                  label: Text('End: ${_end.toLocal().toString().split(' ')[0]}'),
-                ),
-                const SizedBox(width: 12),
-                ElevatedButton(
-                  onPressed: () => setState(() {}),
-                  child: const Text('Refresh'),
-                )
-              ],
-            ),
+            // No date filters: statistics reflect the current weekly template
+            const SizedBox.shrink(),
             const SizedBox(height: 12),
             Text('Macronutrient distribution', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
