@@ -12,7 +12,7 @@ class WeekPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final saved = state.savedWeekNames();
-    String? _selectedSaved;
+    String? selectedSaved;
     return Scaffold(
       body: Column(
         children: [
@@ -24,7 +24,7 @@ class WeekPage extends StatelessWidget {
                     ? const Text('No saved plans')
                     : DropdownButton<String>(
                         isExpanded: true,
-                        value: _selectedSaved,
+                        value: selectedSaved,
                         hint: const Text('Load saved plan...'),
                         items: saved.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
                         onChanged: (v) {

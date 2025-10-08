@@ -29,8 +29,8 @@ ThemeData getAppTheme() {
     colorScheme: appColorScheme,
     appBarTheme: AppBarTheme(backgroundColor: appColorScheme.primary, foregroundColor: appColorScheme.onPrimary),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
-      backgroundColor: appColorScheme.secondary,
-      selectedItemColor: appColorScheme.onSecondary,
+      elevation: 2,
+      selectedItemColor: appColorScheme.primary,
       unselectedItemColor: appColorScheme.onSecondary.withAlpha(180),
       showUnselectedLabels: true,
     ),

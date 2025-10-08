@@ -101,70 +101,6 @@ class _FoodManagerPageState extends State<FoodManagerPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.edit),
-                        onPressed: () async {
-                          // open edit dialog prefilled with food data
-                          final nameCtrl = TextEditingController(text: f.name);
-                          final weightCtrl = TextEditingController(text: f.weightGrams.toString());
-                          Macronutrient macroVar = f.macro;
-                          bool archivedVar = f.archived;
-                          final saved = await showDialog<bool>(
-                            context: context,
-                            builder: (ctx) {
-                              return StatefulBuilder(builder: (ctx2, setState2) {
-                                return AlertDialog(
-                                  title: const Text('Edit food'),
-                                  content: SingleChildScrollView(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Name')),
-                                        const SizedBox(height: 8),
-                                        TextField(controller: weightCtrl, decoration: const InputDecoration(labelText: 'g'), keyboardType: TextInputType.number),
-                                        const SizedBox(height: 8),
-                                        DropdownButton<Macronutrient>(
-                                          value: macroVar,
-                                          items: Macronutrient.values
-                                              .map((m) => DropdownMenuItem(value: m, child: Row(children: [Icon(iconForMacro(m), size: 16), const SizedBox(width: 8), Text(m.name)])))
-                                              .toList(),
-                                          onChanged: (v) => setState2(() => macroVar = v ?? Macronutrient.carbs),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Row(
-                                          children: [
-                                            const Text('Archived'),
-                                            const SizedBox(width: 8),
-                                            Checkbox(value: archivedVar, onChanged: (v) => setState2(() => archivedVar = v ?? false)),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  actions: [
-                                    TextButton(onPressed: () => Navigator.of(ctx2).pop(false), child: const Text('Cancel')),
-                                    ElevatedButton(
-                                      onPressed: () {
-                                        final newName = nameCtrl.text.trim();
-                                        final newW = double.tryParse(weightCtrl.text) ?? f.weightGrams;
-                                        if (newName.isEmpty) return;
-                                        final updated = FoodItem(id: f.id, name: newName, macro: macroVar, weightGrams: newW, archived: archivedVar);
-                                        state.updateFood(updated);
-                                        Navigator.of(ctx2).pop(true);
-                                      },
-                                      child: const Text('Save'),
-                                    ),
-                                  ],
-                                );
-                              });
-                            },
-                          );
-                          if (saved == true) {
-                            // optionally show a small feedback
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Food updated')));
-                          }
-                        },
-                      ),
-                      IconButton(
                         icon: const Icon(Icons.delete_forever),
                         onPressed: () async {
                           final confirm = await showDialog<bool>(
@@ -194,51 +130,76 @@ class _FoodManagerPageState extends State<FoodManagerPage> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          // show a dialog with the add-food form
-          await showDialog<void>(
+          // show a modal bottom sheet with the add-food form (better for keyboards)
+          final selectedMacro = await showModalBottomSheet<Macronutrient?>(
             context: context,
+            isScrollControlled: true,
             builder: (ctx) {
               Macronutrient macroVar = _macro;
-              return StatefulBuilder(builder: (ctx2, setState2) {
-                return AlertDialog(
-                  title: const Text('Add food'),
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name')),
-                      const SizedBox(height: 8),
-                      TextField(controller: _weight, decoration: const InputDecoration(labelText: 'g'), keyboardType: TextInputType.number),
-                      const SizedBox(height: 8),
-                      DropdownButton<Macronutrient>(
-                        value: macroVar,
-                        items: Macronutrient.values
-                            .map((m) => DropdownMenuItem(value: m, child: Row(children: [Icon(iconForMacro(m), size: 16), const SizedBox(width: 8), Text(m.name)])))
-                            .toList(),
-                        onChanged: (v) => setState2(() => macroVar = v ?? Macronutrient.carbs),
+              return Padding(
+                padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+                child: StatefulBuilder(builder: (ctx2, setState2) {
+                  return SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text('Add food', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                              IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.of(ctx2).pop()),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name')),
+                          const SizedBox(height: 8),
+                          TextField(controller: _weight, decoration: const InputDecoration(labelText: 'g'), keyboardType: TextInputType.number),
+                          const SizedBox(height: 8),
+                          DropdownButton<Macronutrient>(
+                            value: macroVar,
+                            items: Macronutrient.values
+                                .map((m) => DropdownMenuItem(value: m, child: Row(children: [Icon(iconForMacro(m), size: 16), const SizedBox(width: 8), Text(m.name)])))
+                                .toList(),
+                            onChanged: (v) => setState2(() => macroVar = v ?? Macronutrient.carbs),
+                          ),
+                          const SizedBox(height: 16,  width: double.infinity),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              TextButton(onPressed: () => Navigator.of(ctx2).pop(), child: const Text('Cancel')),
+                              const SizedBox(width: 8),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 36),
+                                  textStyle: const TextStyle(fontSize: 20),
+                                ),
+                                onPressed: () {
+                                  final name = _name.text.trim();
+                                  final w = double.tryParse(_weight.text) ?? 0;
+                                  if (name.isEmpty || w <= 0) return;
+                                  final f = FoodItem(id: const Uuid().v4(), name: name, macro: macroVar, weightGrams: w);
+                                  state.addFood(f);
+                                  _name.clear();
+                                  _weight.clear();
+                                  // return the macro chosen so the parent can remember it
+                                  Navigator.of(ctx2).pop(macroVar);
+                                },
+                                child: const Text('Add', style: TextStyle(fontSize: 16)),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.of(ctx2).pop(), child: const Text('Cancel')),
-                    ElevatedButton(
-                      onPressed: () {
-                        final name = _name.text.trim();
-                        final w = double.tryParse(_weight.text) ?? 0;
-                        if (name.isEmpty || w <= 0) return;
-                        final f = FoodItem(id: const Uuid().v4(), name: name, macro: macroVar, weightGrams: w);
-                        state.addFood(f);
-                        _name.clear();
-                        _weight.clear();
-                        setState(() => _macro = macroVar);
-                        Navigator.of(ctx2).pop();
-                      },
-                      child: const Text('Add'),
                     ),
-                  ],
-                );
-              });
+                  );
+                }),
+              );
             },
           );
+          if (selectedMacro != null) setState(() => _macro = selectedMacro);
         },
         child: const Icon(Icons.add),
       ),
