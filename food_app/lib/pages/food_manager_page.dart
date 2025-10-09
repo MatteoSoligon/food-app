@@ -158,12 +158,19 @@ class _FoodManagerPageState extends State<FoodManagerPage> {
                           const SizedBox(height: 8),
                           TextField(controller: _weight, decoration: const InputDecoration(labelText: 'g'), keyboardType: TextInputType.number),
                           const SizedBox(height: 8),
-                          DropdownButton<Macronutrient>(
-                            value: macroVar,
-                            items: Macronutrient.values
-                                .map((m) => DropdownMenuItem(value: m, child: Row(children: [Icon(iconForMacro(m), size: 16), const SizedBox(width: 8), Text(m.name)])))
-                                .toList(),
-                            onChanged: (v) => setState2(() => macroVar = v ?? Macronutrient.carbs),
+                          // Choose macro with tappable rows (avoids deprecated RadioListTile API)
+                          Column(
+                            children: Macronutrient.values.map((m) {
+                              final selected = macroVar == m;
+                              return ListTile(
+                                leading: Icon(iconForMacro(m), size: 18, color: selected ? Theme.of(ctx2).colorScheme.primary : null),
+                                title: Text(m.name),
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                trailing: selected ? Icon(Icons.check, color: Theme.of(ctx2).colorScheme.primary) : null,
+                                onTap: () => setState2(() => macroVar = m),
+                              );
+                            }).toList(),
                           ),
                           const SizedBox(height: 16,  width: double.infinity),
                           Row(
