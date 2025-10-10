@@ -39,7 +39,7 @@ ThemeData getAppTheme() {
     floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: appColorScheme.primary, foregroundColor: appColorScheme.onPrimary),
     scaffoldBackgroundColor: AppPalette.lightBg,
     textTheme: base.textTheme.copyWith(
-      labelSmall: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+      labelSmall: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
     ),
   );
 }
