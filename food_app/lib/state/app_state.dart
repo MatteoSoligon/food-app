@@ -119,15 +119,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  void archiveFood(String id, bool archived) {
-    final idx = foods.indexWhere((e) => e.id == id);
-    if (idx != -1) {
-      foods[idx].archived = archived;
-      _save();
-      notifyListeners();
-    }
-  }
-
   /// Permanently remove a food and delete its references from all meals.
   void removeFood(String id) {
     // remove from foods list

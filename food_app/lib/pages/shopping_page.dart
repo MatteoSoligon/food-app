@@ -46,7 +46,7 @@ class ShoppingPage extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.primary,
         child: const Icon(Icons.delete_sweep),
         onPressed: () async {
-          await showDialog<bool>(
+          final confirm = await showDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
               title: const Text('Clear checked items?'),
@@ -57,6 +57,10 @@ class ShoppingPage extends StatelessWidget {
               ],
             ),
           );
+          if (confirm == true) {
+            final box = shoppingBox();
+            await box.clear();
+          }
         },
       ),
     );

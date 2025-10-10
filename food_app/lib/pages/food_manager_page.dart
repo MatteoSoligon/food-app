@@ -206,7 +206,9 @@ class _FoodManagerPageState extends State<FoodManagerPage> {
               );
             },
           );
-          if (selectedMacro != null) setState(() => _macro = selectedMacro);
+          if (selectedMacro != null) {
+            setState(() => _macro = selectedMacro);
+            }
         },
         child: const Icon(Icons.add),
       ),
